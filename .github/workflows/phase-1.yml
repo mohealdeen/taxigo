@@ -67,7 +67,11 @@ jobs:
         run: flutter build web --no-pub --no-web-resources-cdn
 
   development-apk:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_development_apk
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.build_development_apk) ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.head_ref == 'feat/phase-1-foundation')
     needs: [flutter, services]
     runs-on: ubuntu-latest
     strategy:
@@ -75,8 +79,14 @@ jobs:
         include:
           - id: passenger
             path: taxigo
+            app_id: com.taxigo.passenger
+            app_label: TaxiGo Passenger
+            apk: TaxiGo-Passenger-v0.1.0.apk
           - id: driver
             path: apps/driver
+            app_id: com.taxigo.driver
+            app_label: TaxiGo Driver
+            apk: TaxiGo-Driver-v0.1.0.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -94,8 +104,23 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build apk --debug --no-pub
+      - name: Verify package metadata and signing
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_LABEL: ${{ matrix.app_label }}
+          APK_NAME: ${{ matrix.apk }}
+          PROJECT_PATH: ${{ matrix.path }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p artifacts
+          cp "$PROJECT_PATH/build/app/outputs/flutter-apk/app-debug.apk" "artifacts/$APK_NAME"
+          badging="$("$tools/aapt" dump badging "artifacts/$APK_NAME")"
+          printf '%s\n' "$badging" | grep -F "package: name='$APP_ID' versionCode='1' versionName='0.1.0'"
+          printf '%s\n' "$badging" | grep -Fx "application-label:'$APP_LABEL'"
+          "$tools/apksigner" verify --verbose "artifacts/$APK_NAME"
+          sha256sum "artifacts/$APK_NAME"
       - uses: actions/upload-artifact@v4
         with:
-          name: taxigo-${{ matrix.id }}-development-apk
-          path: ${{ matrix.path }}/build/app/outputs/flutter-apk/app-debug.apk
+          name: ${{ matrix.apk }}
+          path: artifacts/${{ matrix.apk }}
           if-no-files-found: error
