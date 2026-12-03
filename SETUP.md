@@ -82,3 +82,12 @@ For Android, run the **TaxiGo validation** GitHub Actions workflow manually
 with **Build debuggable development APKs** enabled. When both Android jobs
 succeed, the run's **Artifacts** section provides a passenger and a driver APK.
 The workflow does not produce a signed production release.
+
+## Portable Windows web demo
+
+The **TaxiGo Windows web demo** GitHub Actions workflow compiles all three web
+applications, builds the loopback-only portable server for Windows x64 and
+ARM64, and verifies the extracted archive on Windows before uploading
+`TaxiGo-Web-Demo.zip`. Extract the ZIP and open `START-TAXIGO.bat`. The archive
+includes Arabic instructions, sample sign-in details, and the simulated admin
+feed. Chrome is the only application needed on the laptop.
