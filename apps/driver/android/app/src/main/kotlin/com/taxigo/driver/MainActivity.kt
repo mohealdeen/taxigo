@@ -1,4 +1,4 @@
-package com.example.taxigo
+package com.taxigo.driver
 
 import io.flutter.embedding.android.FlutterActivity
 
