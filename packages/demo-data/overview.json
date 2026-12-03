@@ -1,0 +1,22 @@
+{
+  "mode": "simulation",
+  "metrics": { "activeRides": 24, "onlineDrivers": 63, "completedToday": 182, "grossFares": 7480 },
+  "activity": [
+    { "day": "Mon", "rides": 112 }, { "day": "Tue", "rides": 153 },
+    { "day": "Wed", "rides": 129 }, { "day": "Thu", "rides": 175 },
+    { "day": "Fri", "rides": 162 }, { "day": "Sat", "rides": 207 },
+    { "day": "Sun", "rides": 182 }
+  ],
+  "rides": [
+    { "id": "TG-1042", "pickup": "Garden District", "pickupAr": "حي الحدائق", "destination": "The Waterfront", "destinationAr": "الواجهة المائية", "driver": "Dana M.", "driverAr": "دانا م.", "status": "in_progress", "fare": 32, "time": "14:28" },
+    { "id": "TG-1041", "pickup": "Union Station", "pickupAr": "محطة الاتحاد", "destination": "City Museum", "destinationAr": "متحف المدينة", "driver": "Omar R.", "driverAr": "عمر ر.", "status": "arriving", "fare": 38, "time": "14:21" },
+    { "id": "TG-1040", "pickup": "Culture Quarter", "pickupAr": "الحي الثقافي", "destination": "Garden District", "destinationAr": "حي الحدائق", "driver": "Lina H.", "driverAr": "لينا ح.", "status": "completed", "fare": 28, "time": "14:12" },
+    { "id": "TG-1039", "pickup": "The Waterfront", "pickupAr": "الواجهة المائية", "destination": "Union Station", "destinationAr": "محطة الاتحاد", "driver": "", "driverAr": "", "status": "matching", "fare": 34, "time": "14:08" },
+    { "id": "TG-1038", "pickup": "City Museum", "pickupAr": "متحف المدينة", "destination": "Culture Quarter", "destinationAr": "الحي الثقافي", "driver": "Maya A.", "driverAr": "مايا أ.", "status": "completed", "fare": 21, "time": "13:56" }
+  ],
+  "zones": [
+    { "name": "Central District", "nameAr": "وسط المدينة", "drivers": 28, "rides": 11 },
+    { "name": "The Waterfront", "nameAr": "الواجهة المائية", "drivers": 21, "rides": 8 },
+    { "name": "Garden District", "nameAr": "حي الحدائق", "drivers": 14, "rides": 5 }
+  ]
+}

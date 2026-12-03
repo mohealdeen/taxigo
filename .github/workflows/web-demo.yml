@@ -1,0 +1,90 @@
+name: TaxiGo Windows web demo
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/web-demo.yml'
+      - 'scripts/web-demo/**'
+      - 'taxigo/**'
+      - 'apps/driver/**'
+      - 'apps/admin/**'
+      - 'packages/taxigo_ui/**'
+      - 'packages/demo-data/**'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: taxi-web-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.head_ref == 'feat/phase-1-foundation')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+      - name: Compile the passenger and driver web applications
+        shell: pwsh
+        run: |
+          Push-Location taxigo
+          flutter pub get --enforce-lockfile
+          flutter build web --no-pub --no-web-resources-cdn --base-href /passenger/
+          Pop-Location
+          Push-Location apps/driver
+          flutter pub get --enforce-lockfile
+          flutter build web --no-pub --no-web-resources-cdn --base-href /driver/
+          Pop-Location
+      - name: Compile the admin dashboard
+        run: |
+          npm ci
+          npm run build -w @taxigo/admin
+      - name: Package portable Windows server and compiled applications
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'TaxiGo web stage'
+          $server = Join-Path $stage 'server'
+          New-Item -ItemType Directory -Path $server | Out-Null
+          $env:CGO_ENABLED = '0'
+          $env:GOOS = 'windows'
+          $env:GOARCH = 'amd64'
+          go build -trimpath -ldflags '-s -w' -o (Join-Path $server 'TaxiGo-Demo-Server-x64.exe') scripts/web-demo/main.go
+          $env:GOARCH = 'arm64'
+          go build -trimpath -ldflags '-s -w' -o (Join-Path $server 'TaxiGo-Demo-Server-arm64.exe') scripts/web-demo/main.go
+          python scripts/web-demo/package.py --passenger taxigo/build/web --driver apps/driver/build/web --stage "$stage" --output "${{ runner.temp }}/TaxiGo-Web-Demo.zip"
+      - name: Verify the extracted package and Chrome startup on Windows
+        shell: pwsh
+        run: |
+          $extracted = Join-Path $env:RUNNER_TEMP 'TaxiGo extracted demo'
+          Expand-Archive -LiteralPath "${{ runner.temp }}/TaxiGo-Web-Demo.zip" -DestinationPath $extracted
+          node scripts/web-demo/verify-windows.cjs "$extracted"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/TaxiGo-Web-Demo.zip
+          archive: false
+          if-no-files-found: error

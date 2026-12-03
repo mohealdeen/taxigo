@@ -1,0 +1,7 @@
+{
+  "name": "@taxigo/demo-data",
+  "version": "0.1.0",
+  "private": true,
+  "main": "overview.json",
+  "types": "index.d.ts"
+}

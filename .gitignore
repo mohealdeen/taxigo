@@ -117,3 +117,16 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+# TaxiGo workspace
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!taxigo/pubspec.lock
+!apps/driver/pubspec.lock
+
+# Next.js generated environment declarations
+next-env.d.ts

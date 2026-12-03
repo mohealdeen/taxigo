@@ -1,0 +1,11 @@
+{
+  "name": "taxigo-workspace",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "workspaces": ["apps/admin", "apps/api", "packages/demo-data"],
+  "scripts": {
+    "build": "npm run build -w @taxigo/api && npm run build -w @taxigo/admin",
+    "test": "npm run test -w @taxigo/api",
+    "typecheck": "npm run typecheck -w @taxigo/admin && npm run typecheck -w @taxigo/api"
+  }
+}
