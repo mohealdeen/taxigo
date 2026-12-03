@@ -58,7 +58,7 @@ async function verify(root) {
     await waitFor(async () => {
       const { stdout } = await queryProcess('pwsh.exe', [
         '-NoProfile', '-NonInteractive', '-Command',
-        "Get-CimInstance Win32_Process -Filter `"Name = 'chrome.exe'`" | ForEach-Object { $_.CommandLine }",
+        "Get-CimInstance Win32_Process | Where-Object Name -eq chrome.exe | ForEach-Object CommandLine",
       ], { timeout: 10000 });
       return stdout.split(/\r?\n/).some(line =>
         line.includes('--new-window') &&
