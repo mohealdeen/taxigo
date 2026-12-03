@@ -75,6 +75,7 @@ jobs:
     needs: [flutter, services]
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - id: passenger
@@ -97,8 +98,10 @@ jobs:
         with:
           flutter-version: '3.41.9'
           cache: true
-      - name: Install Android development packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358 platform-tools
       - name: Build a debug-only APK
         working-directory: ${{ matrix.path }}
         run: |
