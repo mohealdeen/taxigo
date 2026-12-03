@@ -79,7 +79,10 @@ jobs:
           python scripts/web-demo/package.py --passenger taxigo/build/web --driver apps/driver/build/web --stage "$stage" --output "${{ runner.temp }}/TaxiGo-Web-Demo.zip"
       - name: Verify the extracted package and Chrome startup on Windows
         shell: pwsh
-        run: ./scripts/web-demo/verify-windows.ps1 -Archive "${{ runner.temp }}/TaxiGo-Web-Demo.zip"
+        run: |
+          $extracted = Join-Path $env:RUNNER_TEMP 'TaxiGo extracted demo'
+          Expand-Archive -LiteralPath "${{ runner.temp }}/TaxiGo-Web-Demo.zip" -DestinationPath $extracted
+          node scripts/web-demo/verify-windows.cjs "$extracted"
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ runner.temp }}/TaxiGo-Web-Demo.zip
